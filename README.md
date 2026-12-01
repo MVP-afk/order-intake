@@ -1,8 +1,7 @@
 # Order intake
 
-Steel bar orders arrive as PDFs, some of them scans, and someone retypes them
-into the ERP. The data goes straight into fulfilment, so a wrong number becomes
-wrong steel.
+Orders arrive as PDFs, some of them scans, and someone retypes them
+into the ERP. The data goes straight into fulfilment, so numbers can't be wrong.
 
 Extraction is the easy half. The hard part is deciding which fields are safe to
 post without a human checking them. The extraction here is plain; the checking
@@ -10,15 +9,14 @@ layer is the point.
 
 ## Approach
 
-"No mistakes allowed" cannot mean the reader is perfect, because no reader is.
-It has to mean every error gets caught. At run time there is no correct answer
+"No mistakes allowed" means every error gets caught. At run time there is no correct answer
 to compare against, so each value is checked three ways:
 
 - **Against the page.** Does the value actually appear there, and how confident
   was the reader about those characters.
 - **Against the document.** quantity x price = line total; lines sum to the
   declared total; the stated line count matches; line numbering is contiguous.
-- **Against master data.** Product catalogue, customer list, and bar weight
+- **Against master data.** Product catalogue, customer list, and product weight
   recomputed from diameter, length and the density of steel.
 
 A failed check never discards anything. It routes that field to a person with
