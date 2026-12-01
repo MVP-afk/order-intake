@@ -1,0 +1,12 @@
+# Generated inside the image by make_samples.py, so never copy them in.
+samples/
+truth/
+uploads/
+__pycache__/
+*.pyc
+.git/
+.venv/
+Dockerfile
+.dockerignore
+README.md
+Order Intake.command

@@ -1,0 +1,18 @@
+{
+  "density_kg_m3": 7850,
+  "valid_units": ["pcs", "kg"],
+  "products": [
+    {"code": "BR-B450C-08-6000",  "description": "Barra nervata B450C d.8 L.6000",   "diameter_mm": 8,  "length_mm": 6000,  "grade": "B450C",  "unit": "pcs", "unit_price_eur": 3.05},
+    {"code": "BR-B450C-10-6000",  "description": "Barra nervata B450C d.10 L.6000",  "diameter_mm": 10, "length_mm": 6000,  "grade": "B450C",  "unit": "pcs", "unit_price_eur": 4.72},
+    {"code": "BR-B450C-12-6000",  "description": "Barra nervata B450C d.12 L.6000",  "diameter_mm": 12, "length_mm": 6000,  "grade": "B450C",  "unit": "pcs", "unit_price_eur": 6.80},
+    {"code": "BR-B450C-12-12000", "description": "Barra nervata B450C d.12 L.12000", "diameter_mm": 12, "length_mm": 12000, "grade": "B450C",  "unit": "pcs", "unit_price_eur": 13.55},
+    {"code": "BR-B450C-14-12000", "description": "Barra nervata B450C d.14 L.12000", "diameter_mm": 14, "length_mm": 12000, "grade": "B450C",  "unit": "pcs", "unit_price_eur": 18.40},
+    {"code": "BR-B450C-16-12000", "description": "Barra nervata B450C d.16 L.12000", "diameter_mm": 16, "length_mm": 12000, "grade": "B450C",  "unit": "pcs", "unit_price_eur": 24.05},
+    {"code": "BR-B450C-20-12000", "description": "Barra nervata B450C d.20 L.12000", "diameter_mm": 20, "length_mm": 12000, "grade": "B450C",  "unit": "pcs", "unit_price_eur": 37.60},
+    {"code": "BR-B450C-25-12000", "description": "Barra nervata B450C d.25 L.12000", "diameter_mm": 25, "length_mm": 12000, "grade": "B450C",  "unit": "pcs", "unit_price_eur": 58.70},
+    {"code": "BR-B450A-06-6000",  "description": "Barra nervata B450A d.6 L.6000",   "diameter_mm": 6,  "length_mm": 6000,  "grade": "B450A",  "unit": "pcs", "unit_price_eur": 1.78},
+    {"code": "TN-S235JR-20-6000", "description": "Tondo liscio S235JR d.20 L.6000",  "diameter_mm": 20, "length_mm": 6000,  "grade": "S235JR", "unit": "pcs", "unit_price_eur": 19.90},
+    {"code": "TN-S355J0-30-6000", "description": "Tondo liscio S355J0 d.30 L.6000",  "diameter_mm": 30, "length_mm": 6000,  "grade": "S355J0", "unit": "pcs", "unit_price_eur": 44.10},
+    {"code": "TN-S355J0-40-6000", "description": "Tondo liscio S355J0 d.40 L.6000",  "diameter_mm": 40, "length_mm": 6000,  "grade": "S355J0", "unit": "pcs", "unit_price_eur": 78.25}
+  ]
+}

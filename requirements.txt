@@ -1,0 +1,9 @@
+# Also needs the Tesseract binary itself: brew install tesseract
+reportlab>=4.0        # generates the synthetic order PDFs
+pymupdf>=1.24         # reads PDFs and renders pages to images
+pillow>=10.0          # image handling for the degraded scans and crops
+pytesseract>=0.3.10   # thin wrapper over the tesseract binary
+fastapi>=0.110        # review UI backend
+uvicorn[standard]>=0.27
+anthropic>=0.40       # only used by the --llm structurer
+python-multipart

@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order intake</title>
+<style>
+  :root {
+    --bg:#f5f5f3; --panel:#fff; --ink:#1b1b1a; --muted:#6b6b66; --line:#e3e3de;
+    --block:#b23b2e; --glance:#a9761a; --ok:#2e7d4f; --accent:#2f4f6f;
+    --soft:#fbf7e8; --softline:#efe4c0;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  header { padding:16px 22px; background:var(--panel); border-bottom:1px solid var(--line); }
+  header h1 { font-size:16px; margin:0 0 3px; font-weight:650; }
+  main { padding:20px 22px 60px; max-width:1500px; margin:0 auto; }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:9px;
+    padding:15px 17px; margin-bottom:16px; }
+  h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+    margin:0 0 10px; font-weight:650; }
+  select,button,input { font:inherit; padding:7px 11px; border:1px solid var(--line);
+    border-radius:6px; background:#fff; color:var(--ink); }
+  button { cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.small { padding:4px 9px; font-size:13px; }
+  button:disabled { opacity:.45; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .drop { border:2px dashed var(--line); border-radius:8px; padding:18px; text-align:center;
+    color:var(--muted); cursor:pointer; transition:.15s; margin-bottom:12px; }
+  .drop.over { border-color:var(--accent); background:#f0f4f8; color:var(--accent); }
+  .sep { color:var(--muted); font-size:13px; margin:10px 0 8px; }
+
+  .source { display:flex; gap:12px; align-items:flex-start; padding:11px 14px;
+    border-radius:8px; background:var(--soft); border:1px solid var(--softline); margin-bottom:14px; }
+  .source .tag { font-weight:650; white-space:nowrap; }
+  .source .why { color:var(--muted); font-size:13px; }
+
+  .counts { display:flex; gap:26px; flex-wrap:wrap; margin-bottom:6px; }
+  .counts div { }
+  .counts .n { font-size:21px; font-weight:650; }
+  .counts .k { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+  .counts .n.flag { color:var(--block); }
+  .counts .n.good { color:var(--ok); }
+  .headline { font-size:15px; font-weight:650; margin-bottom:4px; }
+  .headline.no { color:var(--block); } .headline.yes { color:var(--ok); }
+  .meta { color:var(--muted); font-size:13px; }
+
+  .split { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.05fr); gap:16px; align-items:start; }
+  @media (max-width:1000px) { .split { grid-template-columns:1fr; } }
+
+  .card { border:1px solid var(--line); border-left-width:4px; border-radius:8px;
+    padding:12px 14px; margin-bottom:10px; background:var(--panel); cursor:pointer; }
+  .card.block { border-left-color:var(--block); }
+  .card.glance { border-left-color:var(--glance); }
+  .card.sel { box-shadow:0 0 0 2px var(--accent); }
+  .card.done { opacity:.6; border-left-color:var(--ok); }
+  .card h3 { margin:0 0 5px; font-size:14px; }
+  .card .why { font-size:13px; margin:3px 0; }
+  .card.block .why { color:var(--block); } .card.glance .why { color:var(--glance); }
+  .card .tech { color:var(--muted); font-size:12px; font-family:ui-monospace,Menlo,monospace;
+    margin-top:5px; word-break:break-word; }
+  .val { font-family:ui-monospace,Menlo,monospace; font-size:15px; background:var(--soft);
+    border:1px solid var(--softline); padding:4px 9px; border-radius:6px; display:inline-block; }
+  .acts { display:flex; gap:7px; align-items:center; margin-top:9px; flex-wrap:wrap; }
+  .acts input { width:170px; }
+  .state { font-size:13px; } .state.okx { color:var(--ok); font-weight:600; }
+
+  .pageview { position:sticky; top:14px; }
+  /* The whole page, in a window you can scroll, positioned on the value. A
+     crop hid the context; the full page made you hunt for the red box. */
+  .pagescroll { max-height:74vh; overflow-y:auto; border:1px solid var(--line);
+    border-radius:7px; background:#fff; }
+  .pagescroll img { width:100%; display:block; }
+
+  table { border-collapse:collapse; width:100%; font-size:13px; }
+  th,td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  td.flagged { background:#fdecea; color:var(--block); font-weight:600; }
+  td.glance { background:#fdf5e3; color:var(--glance); font-weight:600; }
+  .scroll { overflow:auto; max-height:420px; }
+  pre { background:#16181a; color:#e6e6e3; padding:13px; border-radius:8px; overflow:auto;
+    font-size:12px; max-height:320px; }
+  .hidden { display:none; }
+  .empty { color:var(--muted); padding:10px 0; }
+  details summary { cursor:pointer; color:var(--muted); font-size:13px; }
+  .how ol { margin:0; padding-left:20px; color:var(--muted); }
+  .how li { margin-bottom:3px; }
+  .note { background:#eef3f8; border:1px solid #d3e0ec; color:var(--accent);
+    border-radius:7px; padding:8px 11px; margin-top:9px; font-size:13px; }
+  optgroup { font-style:normal; font-weight:650; }
+  select { max-width:100%; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Order intake &mdash; lettura ordini e controllo</h1>
+</header>
+
+<main>
+  <div class="panel how">
+    <ol>
+      <li>Legge il PDF: testo incorporato se c'è, altrimenti OCR.</li>
+      <li>Controlla ogni valore contro la pagina, l'aritmetica del documento e l'anagrafica.</li>
+      <li>Mostra solo i campi che non hanno superato un controllo, accanto alla pagina.</li>
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h2>1 &middot; Scegli un documento</h2>
+    <div class="drop" id="drop">
+      <strong>Trascina qui uno o più PDF</strong> o clicca per scegliere i file
+    </div>
+    <!-- Outside #drop on purpose: uploading rewrites that div's innerHTML, and
+         when the input lived inside it the element and its listener were
+         destroyed, so "clicca per cambiare file" had nothing left to click. -->
+    <input type="file" id="file" accept="application/pdf" class="hidden" multiple>
+    <div class="sep">oppure usa un ordine di esempio:</div>
+    <div class="row">
+      <select id="doc"></select>
+      <button class="primary" id="run">Elabora</button>
+    </div>
+    <div id="docnote"></div>
+  </div>
+
+  <div id="out"></div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let S = null;        // last server state
+let sel = null;      // selected field path
+const DRAFTS = {};   // field -> text typed but not yet submitted
+let RESULTS = [];    // one processed document per uploaded file, for the batch view
+
+/* ---------- document list ---------- */
+let DOCS = [];
+async function loadDocs(preferred) {
+  DOCS = await (await fetch('/api/documents')).json();
+  const groups = [];
+  DOCS.forEach(d => {
+    let g = groups.find(x => x.name === d.group);
+    if (!g) { g = { name: d.group, items: [] }; groups.push(g); }
+    g.items.push(d);
+  });
+  $('doc').innerHTML = groups.map(g =>
+    `<optgroup label="${g.name}">${g.items.map(d =>
+      `<option value="${d.path}">${d.label}</option>`).join('')}</optgroup>`).join('');
+  if (preferred) $('doc').value = preferred;
+  showNote();
+}
+
+function showNote() {
+  const d = DOCS.find(x => x.path === $('doc').value);
+  $('docnote').innerHTML = d && d.note ? `<div class="note">${d.note}</div>` : '';
+}
+$('doc').addEventListener('change', showNote);
+
+/* ---------- upload ---------- */
+const drop = $('drop');
+drop.addEventListener('click', () => {
+  const picker = $('file');
+  if (picker) picker.click();
+  else console.error('file input missing');
+});
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => {
+  e.preventDefault(); drop.classList.remove('over');
+  if (e.dataTransfer.files.length) send([...e.dataTransfer.files]);
+});
+$('file').addEventListener('change', e => {
+  const files = [...e.target.files];
+  // Clear it, or re-picking the same file fires no change event and the click
+  // looks broken for a second, different reason.
+  e.target.value = '';
+  if (files.length) send(files);
+});
+
+// One file or twenty: upload them all, keep going past the ones that fail, and
+// report per file. A rejected PDF in the middle of a batch must not take the
+// rest of the batch down with it.
+async function send(files) {
+  const uploaded = [], failed = [];
+  for (let i = 0; i < files.length; i++) {
+    const f = files[i];
+    drop.innerHTML = `<strong>caricamento ${i + 1} di ${files.length}…</strong>
+      <div class="meta">${f.name}</div>`;
+    const body = new FormData(); body.append('file', f);
+    try {
+      const res = await fetch('/api/upload', { method:'POST', body });
+      const out = await res.json();
+      if (res.ok) uploaded.push(out.path);
+      else failed.push(`${f.name}: ${out.detail}`);
+    } catch (e) {
+      failed.push(`${f.name}: ${e.message || e}`);
+    }
+  }
+
+  drop.innerHTML = `<strong>${uploaded.length} file aggiunti alla coda</strong>`
+    + (failed.length ? `<div class="reason">${failed.join('<br>')}</div>` : '')
+    + `<div class="meta">clicca per aggiungerne altri &mdash; quelli già caricati restano</div>`;
+
+  if (!uploaded.length) return;
+  await loadDocs(uploaded[0]);
+  const added = await runBatch(uploaded);
+  // One document in the whole queue: open it. Otherwise leave the queue on
+  // screen so the new arrivals can be triaged.
+  if (RESULTS.length === 1) openResult(0);
+  else if (added.length === 1) openResult(added[0]);
+}
+
+// The queue is keyed by document path, so re-reading a document updates its
+// row instead of adding a second one.
+function upsert(result) {
+  const key = result.document || result.path;
+  const at = RESULTS.findIndex(r => (r.document || r.path) === key);
+  if (at >= 0) { RESULTS[at] = result; return at; }
+  RESULTS.push(result);
+  return RESULTS.length - 1;
+}
+
+function openResult(i) {
+  S = RESULTS[i];
+  if (!S || S.error) {
+    S = null; sel = null;
+    $('out').innerHTML = batchTable(); wireBatch(); return;
+  }
+  sel = (S.flagged.find(f => f.status === 'flagged') || S.flagged[0] || {}).field || null;
+  render();
+}
+
+// Read every uploaded document once and show one line each, so a stack of
+// orders can be triaged before opening any of them.
+async function runBatch(paths) {
+  const added = [];
+  for (let i = 0; i < paths.length; i++) {
+    $('out').innerHTML = `<div class="panel meta">elaborazione ${i + 1} di ${paths.length}…`
+      + ` <strong>${paths[i].split('__').pop()}</strong>`
+      + ` (una scansione richiede qualche secondo di OCR)</div>` + batchTable();
+    try {
+      const res = await fetch('/api/process', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ path: paths[i] }),
+      });
+      const out = await res.json();
+      added.push(upsert(res.ok ? out
+        : { display_name: paths[i].split('__').pop(), document: paths[i], error: out.detail }));
+    } catch (e) {
+      added.push(upsert({ display_name: paths[i].split('__').pop(), document: paths[i],
+                          error: e.message || e }));
+    }
+  }
+  S = null; sel = null;
+  $('out').innerHTML = batchTable();
+  wireBatch();
+  return added;
+}
+
+function batchTable() {
+  if (!RESULTS.length) return '';
+  return `<div class="panel"><h2>Documenti elaborati</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>documento</th><th>lettura</th><th>righe</th><th>campi</th>
+        <th>da controllare</th><th>esito</th><th></th></tr></thead>
+      <tbody>${RESULTS.map((r, i) => r.error
+        ? `<tr><td>${r.display_name}</td><td colspan="5" class="flagged">${r.error}</td>
+             <td><button class="small" data-discard="${i}">Scarta</button></td></tr>`
+        : `<tr><td>${r.display_name}</td><td>${r.source === 'ocr' ? 'OCR' : 'testo'}</td>
+             <td>${r.line_count}</td><td>${r.fields_total}</td>
+             <td class="${r.fields_flagged ? 'flagged' : ''}">${r.fields_flagged}</td>
+             <td class="${r.verdict.can_post_unattended ? '' : 'flagged'}">${
+               r.verdict.can_post_unattended ? 'può andare in ERP' : 'serve revisione'}</td>
+             <td><button class="small" data-open="${i}">Apri</button>
+                 <button class="small" data-discard="${i}">Scarta</button></td></tr>`).join('')}
+      </tbody></table></div>
+    <div class="meta" style="margin-top:8px">Scarta un documento che non è un ordine:
+      non c'è nulla da correggere in una fattura o un contratto, e la coda non deve
+      restare bloccata da esso.</div></div>`;
+}
+
+function wireBatch() {
+  $('out').querySelectorAll('button[data-open]').forEach(b => {
+    b.onclick = () => openResult(Number(b.dataset.open));
+  });
+  $('out').querySelectorAll('button[data-discard]').forEach(b => {
+    b.onclick = async () => {
+      const i = Number(b.dataset.discard);
+      const row = RESULTS[i];
+      const path = row.document || row.path;
+      if (path) {
+        try {
+          await fetch('/api/discard', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ path }),
+          });
+        } catch (e) { /* the row goes either way; the file is a local copy */ }
+      }
+      // If the discarded document is the one on screen, close it.
+      if (S && RESULTS[i] === S) { S = null; sel = null; }
+      RESULTS.splice(i, 1);
+      await loadDocs();
+      if (S) render(); else { $('out').innerHTML = batchTable(); wireBatch(); }
+    };
+  });
+}
+
+/* ---------- process ---------- */
+async function run() {
+  $('run').disabled = true;
+  $('out').innerHTML = '<div class="panel meta">lettura ed elaborazione in corso… '
+    + '(una scansione richiede qualche secondo di OCR)</div>';
+  try {
+    const res = await fetch('/api/process', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ path: $('doc').value }),
+    });
+    if (!res.ok) throw new Error((await res.json()).detail || res.statusText);
+    openResult(upsert(await res.json()));
+  } catch (e) {
+    $('out').innerHTML = `<div class="panel"><div class="headline no">Errore</div>
+      <div class="meta">${e.message}</div></div>`;
+  } finally { $('run').disabled = false; }
+}
+
+/* ---------- render ---------- */
+function sourceBanner() {
+  const ocr = S.source === 'ocr';
+  return `<div class="source">
+    <div class="tag">${ocr ? '🔍 Scansione → OCR' : '📄 PDF digitale → lettura diretta'}</div>
+    <div class="why">${ocr
+      ? 'Solo pixel: i caratteri sono stati inferiti, quindi ogni valore porta un livello di affidabilità.'
+      : 'Il testo era già nel file con le coordinate: i valori sono stati letti, non inferiti.'}
+    </div></div>`;
+}
+
+function counts() {
+  const v = S.verdict;
+  return `<div class="panel">
+    ${sourceBanner()}
+    <div class="headline ${v.can_post_unattended ? 'yes' : 'no'}">
+      ${v.can_post_unattended
+        ? 'Nessun controllo bloccante: l&rsquo;ordine può andare in ERP senza revisione'
+        : `${S.outstanding} campi da controllare su ${S.fields_total}`}</div>
+    <div class="meta" style="margin-bottom:12px">
+      ${S.display_name} &middot; ${S.pages} pagina(e) &middot; ${S.line_count} righe estratte
+      &middot; structurer <strong>${S.structurer}</strong></div>
+    <div class="counts">
+      <div><div class="n">${S.fields_total}</div><div class="k">campi letti</div></div>
+      <div><div class="n good">${S.fields_auto}</div><div class="k">verificati automaticamente</div></div>
+      <div><div class="n flag">${S.fields_flagged}</div><div class="k">da controllare</div></div>
+    </div>
+  </div>`;
+}
+
+function cardHTML(f) {
+  const cls = f.resolved ? 'done' : (f.status === 'flagged' ? 'block' : 'glance');
+  const sameSel = f.field === sel ? ' sel' : '';
+  return `<div class="card ${cls}${sameSel}" data-field="${f.field}">
+    <h3>${f.label}</h3>
+    ${f.explanations.map(e => `<div class="why">${e}</div>`).join('')}
+    <div style="margin:8px 0 2px" class="meta">letto come</div>
+    <div class="val">${f.value === null ? '— nessun valore' : String(f.value)}</div>
+    ${f.has_box ? '' : '<div class="meta" style="margin-top:6px">nessuna posizione sulla pagina</div>'}
+    <div class="acts">
+      <button class="small" data-act="accept">Confermo</button>
+      <input placeholder="valore corretto" data-input
+             value="${(DRAFTS[f.field] || '').replace(/"/g, '&quot;')}">
+      <button class="small" data-act="correct">Correggo</button>
+      <span class="state ${f.resolved ? 'okx' : ''}" data-state>${
+        f.resolved === 'accept' ? '✓ confermato'
+        : f.resolved === 'correct' ? '✓ corretto' : ''}</span>
+    </div>
+    <details><summary>dettaglio tecnico</summary>
+      ${f.details.map(d => `<div class="tech">${d}</div>`).join('')}</details>
+  </div>`;
+}
+
+function table() {
+  const t = S.table;
+  if (!t.rows.length) return '<div class="panel"><h2>3 · Righe estratte</h2>'
+    + '<div class="empty">Nessuna riga estratta.</div></div>';
+  return `<div class="panel"><h2>3 &middot; Righe estratte &mdash; cosa ha letto il sistema</h2>
+    <div class="scroll"><table>
+      <thead><tr>${t.columns.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+      <tbody>${t.rows.map(r => `<tr>${r.map(c =>
+        `<td class="${c.status === 'flagged' ? 'flagged' : c.status === 'glance' ? 'glance' : ''}"
+          >${c.value === null ? '—' : String(c.value)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function header() {
+  return `<div class="panel"><h2>Testata</h2><div class="scroll"><table><tbody>
+    ${S.header.map(h => `<tr><th style="text-transform:none">${h.label}</th>
+      <td class="${h.status === 'flagged' ? 'flagged' : h.status === 'glance' ? 'glance' : ''}"
+        >${h.value === null ? '—' : String(h.value)}</td></tr>`).join('')}
+  </tbody></table></div></div>`;
+}
+
+function render() {
+  const open = S.flagged.filter(f => !f.resolved);
+  const list = S.flagged.length
+    ? S.flagged.map(cardHTML).join('')
+    : '<div class="panel"><div class="headline yes">Nessun campo da rivedere.</div>'
+      + '<div class="meta">Tutti i controlli sono passati.</div></div>';
+
+  const current = sel ? S.flagged.find(f => f.field === sel) : null;
+  const img = `<div class="pagescroll" id="pagescroll"><img id="pageimg" src="/api/page?session=${S.session}${
+    sel ? '&field=' + encodeURIComponent(sel) : ''}" alt="pagina"></div>`;
+
+  $('out').innerHTML = batchTable() + counts()
+    + `<div class="panel"><h2>2 &middot; Da controllare</h2>
+        ${open.length === 0 && S.flagged.length
+          ? '<div class="headline yes" style="margin-bottom:10px">Tutti i campi gestiti.</div>' : ''}
+        <div class="split">
+          <div id="cards">${list}</div>
+          <div class="pageview">${img}</div>
+        </div></div>`
+    + header()
+    + table()
+    + `<div class="panel"><h2>4 &middot; Invio all'ERP</h2>
+        <button id="export" class="primary">Mostra il payload</button>
+        <div id="payload"></div></div>`;
+
+  wireBatch();
+  $('export').onclick = showPayload;
+
+  // Scroll the page window so the boxed value is in the middle of it, rather
+  // than leaving the reviewer to find a red rectangle on an A4 sheet.
+  const box = $('pagescroll'), im = $('pageimg');
+  if (box && im && current && current.focus != null) {
+    const place = () => {
+      box.scrollTop = Math.max(0, current.focus * im.offsetHeight - box.clientHeight / 2);
+    };
+    im.complete ? place() : im.addEventListener('load', place, { once: true });
+  }
+}
+
+/* ---------- interactions ---------- */
+// Typing in a card is impossible if the card itself is a click target that
+// re-renders: the click reached the input, bubbled to the card, render() rebuilt
+// the DOM, and the box you had just clicked no longer existed. So selection
+// ignores clicks that land on a control, and never re-renders for a card that
+// is already selected.
+$('out').addEventListener('click', async (ev) => {
+  const card = ev.target.closest('.card');
+  if (!card) return;
+  const btn = ev.target.closest('button[data-act]');
+  if (!btn) {
+    if (ev.target.closest('input, textarea, select, label, summary, details')) return;
+    if (card.dataset.field !== sel) { sel = card.dataset.field; render(); }
+    return;
+  }
+  await resolveField(card, btn.dataset.act);
+});
+
+// Enter in the correction box submits it, which is what anyone typing a number
+// expects to be able to do.
+$('out').addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target.matches('[data-input]')) return;
+  ev.preventDefault();
+  const card = ev.target.closest('.card');
+  if (card) resolveField(card, 'correct');
+});
+
+// Keep what has been typed but not yet submitted, so switching cards does not
+// silently discard it.
+$('out').addEventListener('input', (ev) => {
+  if (!ev.target.matches('[data-input]')) return;
+  const card = ev.target.closest('.card');
+  if (card) DRAFTS[card.dataset.field] = ev.target.value;
+});
+
+async function resolveField(card, action) {
+  const field = card.dataset.field;
+  const value = card.querySelector('[data-input]').value;
+  const st = card.querySelector('[data-state]');
+  st.textContent = '…'; st.className = 'state';
+
+  // If the server has gone away - idle shutdown, or the window was closed -
+  // fetch rejects, the exception escapes, and the card is left showing the
+  // in-flight "…" for ever. A spinner that can never resolve is worse than an
+  // error, because it looks like the app is still working.
+  let res;
+  try {
+    res = await fetch('/api/resolve', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ session:S.session, field, action, value: value || null }),
+    });
+  } catch (e) {
+    st.textContent = 'server non raggiungibile — riavvia Order Intake e ricarica la pagina';
+    st.className = 'reason';
+    return;
+  }
+  if (!res.ok) {
+    // FastAPI returns `detail` as a string for our own errors but as a list of
+    // objects for validation failures. Rendering that straight into textContent
+    // produced "[object Object]", which told the user nothing and told me
+    // nothing either. Always coerce to something readable.
+    let err;
+    try {
+      const body = await res.json();
+      err = typeof body.detail === 'string' ? body.detail
+          : Array.isArray(body.detail) ? body.detail.map(e => e.msg || JSON.stringify(e)).join('; ')
+          : JSON.stringify(body.detail ?? body);
+    } catch (e) { err = `errore ${res.status}`; }
+    st.textContent = err; st.className = 'reason'; return;
+  }
+  delete DRAFTS[field];
+  S = await res.json();
+  // Move the page view on to the next thing that still needs attention.
+  // Leaving it on the field just resolved left the red box sitting on the
+  // value that had already been dealt with, which read as "nothing happened".
+  const next = S.flagged.find(f => !f.resolved && f.status === 'flagged')
+            || S.flagged.find(f => !f.resolved);
+  sel = next ? next.field : (S.flagged.find(f => f.field === field) ? field : null);
+  render();
+}
+
+async function showPayload() {
+  let r;
+  try {
+    const res = await fetch(`/api/export/${S.session}`);
+    r = await res.json();
+    if (!res.ok) throw new Error(r.detail || res.status);
+  } catch (e) {
+    $('payload').innerHTML = `<div class="note" style="margin-top:11px">Non riesco a `
+      + `contattare il server (${e.message || e}). Riavvia Order Intake e ricarica.</div>`;
+    return;
+  }
+  $('payload').innerHTML = `
+    <div style="margin-top:11px">
+      <div class="headline ${r.ready_to_post ? 'yes' : 'no'}">${r.ready_to_post
+        ? 'Pronto: nessun campo bloccante aperto.'
+        : `Non inviabile: ${r.outstanding_blocking_fields.length} campi bloccanti ancora aperti.`}</div>
+      ${r.ready_to_post ? '' : '<div class="meta">' + r.outstanding_blocking_fields.join(' · ') + '</div>'}
+      <div class="actions" style="margin:10px 0">
+        <button class="primary" id="send" ${r.ready_to_post ? '' : 'disabled'}>Invia all&rsquo;ERP</button>
+        <span class="meta">${r.ready_to_post
+          ? 'Al posto della chiamata all&rsquo;ERP scarica lo stesso payload in JSON.'
+          : 'Risolvi i campi bloccanti per abilitare l&rsquo;invio.'}</span>
+      </div>
+      <pre>${JSON.stringify(r.payload, null, 2)}</pre></div>`;
+  const send = $('send');
+  if (send) send.onclick = () => {
+    window.location = `/api/export/${S.session}/send`;
+  };
+}
+
+$('run').addEventListener('click', run);
+loadDocs();
+</script>
+</body>
+</html>

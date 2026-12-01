@@ -1,0 +1,9 @@
+{
+  "_note": "Customer master data. A VAT number that satisfies the format regex can still be wrong by one digit, and only a lookup against the real customer list catches that. Same principle as the product catalogue: check against what the company knows, not just against a pattern.",
+  "customers": [
+    {"vat": "IT00000000101", "name": "Edilizia Esempio S.p.A.",       "country": "IT"},
+    {"vat": "IT00000000202", "name": "Costruzioni Demo S.r.l.",      "country": "IT"},
+    {"vat": "IT00000000303", "name": "Ferrotecnica Fittizia S.r.l.", "country": "IT"},
+    {"vat": "CHE000000404", "name": "Beton Esempio SA",              "country": "CH"}
+  ]
+}

@@ -1,0 +1,7 @@
+samples/
+truth/
+__pycache__/
+*.pyc
+.env
+uploads/
+.DS_Store
