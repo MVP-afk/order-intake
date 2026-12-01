@@ -52,6 +52,33 @@ puts a wrong number into fulfilment. The per-field table in the `evaluate.py`
 output says which field types clear the bar and which always need a person, and
 that table is the thing to take to whoever owns the process.
 
+## The four escapes
+
+All four are the same row, line 114 of the 210-line scan:
+
+```
+read    BR-B450C-25-12000   qty 20   @ 58.70   = 1174.00
+truth   BR-B450C-10-6000    qty 25   @  4.72   =  118.00
+```
+
+Every check passed, and correctly. The product exists in the catalogue, 58.70 is
+exactly its catalogue price, and 20 x 58.70 really is 1174.00. Row grouping on a
+degraded scan assembled values from neighbouring rows into a line that is
+internally consistent and simply not the one on the page.
+
+That is the limit of the whole approach: every check here tests consistency, so
+a consistent wrong row is invisible to all of them. Checking harder in the same
+direction cannot find it.
+
+The document was still refused, with 211 blocking findings, so nothing wrong
+would have been posted. But the refusal comes from other errors, and the
+order-total check flags the header field rather than these four, so a reviewer
+working through the flagged fields would never be shown line 114.
+
+The fix is a second independent reader. Two readers assembling rows from a
+smudged scan do not produce the same wrong row, and the disagreement is the
+signal. That is why it is first on the list below rather than a nice-to-have.
+
 ## Bugs the evaluation found
 
 All six came from running it rather than reading it.
