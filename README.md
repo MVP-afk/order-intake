@@ -1,7 +1,7 @@
 # Order intake
 
-Reads steel bar orders out of PDFs, checks every value it extracted, and shows a
-person only the fields that failed a check.
+Reads orders out of PDFs, checks every value it extracted, and shows a person
+only the fields that failed a check.
 
 Some orders are digital PDFs, some are scans that need OCR. The data goes
 straight into an ERP, so the useful question is not "what does the document say"
@@ -68,8 +68,8 @@ Two samples worth opening first:
   confidence in those characters.
 - **The document.** quantity x price = line total; lines sum to the declared
   total; the declared line count matches; line numbering is contiguous.
-- **Master data.** Product catalogue, customer list, and bar weight recomputed
-  from diameter, length and the density of steel.
+- **Master data.** Product catalogue, customer list, and product weight
+  recomputed from diameter, length and material density.
 
 Nothing is ever discarded for failing a check. The field is routed to a person
 with the reason attached.
