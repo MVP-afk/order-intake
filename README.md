@@ -7,8 +7,11 @@ Some orders are digital PDFs, some are scans that need OCR. The data goes
 straight into an ERP, so the useful question is not "what does the document say"
 but "which of these values is safe to post without someone looking at it".
 
-<!-- Add a screenshot here once you have one:
-     ![Review screen](docs/screenshot.png) -->
+![The review screen: a flagged value beside the page it was read from](docs/01-review.png)
+
+The OCR read a line total as `41280.00` at 45% confidence. The page says
+`11280.00`, and quantity x price agrees with the page. Four independent checks
+object, and the value is shown next to where it came from.
 
 ## Quick start
 
@@ -50,10 +53,14 @@ in red. Confirm or correct each one; a correction re-runs the checks.
 `Invia all'ERP` downloads the payload that would be posted, and refuses while a
 blocking field is open.
 
+![The queue after several documents](docs/02-queue.png)
+
 Two samples worth opening first:
 
 - `scanned/ord-001.pdf` — OCR misreads a line total. Six checks object.
 - `scanned/ord-009.pdf` — 210 lines, 1,175 fields, 221 needing a person.
+
+![Counters on a 210-line scan](docs/03-counters.png)
 
 ## What it checks
 
